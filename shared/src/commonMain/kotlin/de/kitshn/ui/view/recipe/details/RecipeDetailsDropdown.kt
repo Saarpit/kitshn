@@ -6,6 +6,7 @@ import androidx.compose.material.icons.rounded.Book
 import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.Reorder
 import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -15,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import kitshn.shared.generated.resources.Res
 import kitshn.shared.generated.resources.action_add_to_meal_plan
 import kitshn.shared.generated.resources.action_add_to_shopping
+import kitshn.shared.generated.resources.action_cooked_today
 import kitshn.shared.generated.resources.action_manage_recipe_books
 import kitshn.shared.generated.resources.common_allocate_ingredients
 import org.jetbrains.compose.resources.stringResource
@@ -25,6 +27,7 @@ fun RecipeDetailsDropdown(
     onManageRecipeBooks: () -> Unit,
     onAddToMealPlan: () -> Unit,
     onAddToShopping: () -> Unit,
+    onCookedToday: () -> Unit,
     onAllocateIngredients: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -39,6 +42,7 @@ fun RecipeDetailsDropdown(
             onManageRecipeBooks = onManageRecipeBooks,
             onAddToMealPlan = onAddToMealPlan,
             onAddToShopping = onAddToShopping,
+            onCookedToday = onCookedToday,
             onAllocateIngredients = onAllocateIngredients,
             onDismiss = onDismiss
         )
@@ -50,6 +54,7 @@ fun RecipeDetailsDropdownContent(
     onManageRecipeBooks: () -> Unit,
     onAddToMealPlan: () -> Unit,
     onAddToShopping: () -> Unit,
+    onCookedToday: () -> Unit,
     onAllocateIngredients: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -89,6 +94,19 @@ fun RecipeDetailsDropdownContent(
         onClick = {
             onDismiss()
             onAddToShopping()
+        }
+    )
+
+    DropdownMenuItem(
+        leadingIcon = {
+            Icon(Icons.Rounded.TaskAlt, stringResource(Res.string.action_cooked_today))
+        },
+        text = {
+            Text(stringResource(Res.string.action_cooked_today))
+        },
+        onClick = {
+            onDismiss()
+            onCookedToday()
         }
     )
 

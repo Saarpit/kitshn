@@ -19,6 +19,7 @@
     <string name="action_add_mtls_certificate">Add mTLS certificate</string>
     <string name="action_edit_custom_header">Edit HTTP header</string>
     <string name="action_add_to_shopping">Add to shopping</string>
+    <string name="action_cooked_today">Cooked today</string>
     <string name="action_allocate_ingredients">Allocate ingredients</string>
     <string name="action_apply">Apply</string>
     <string name="action_back">Back</string>

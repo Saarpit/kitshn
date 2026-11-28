@@ -105,6 +105,7 @@ import de.kitshn.api.tandoor.model.TandoorIngredient
 import de.kitshn.api.tandoor.model.TandoorKeywordOverview
 import de.kitshn.api.tandoor.model.TandoorStep
 import de.kitshn.api.tandoor.model.recipe.TandoorRecipe
+import de.kitshn.api.tandoor.TandoorRequestStateState
 import de.kitshn.api.tandoor.rememberTandoorRequestState
 import de.kitshn.api.tandoor.route.TandoorUser
 import de.kitshn.formatDuration
@@ -183,6 +184,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.absoluteValue
+import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -245,6 +247,7 @@ fun ViewRecipeDetails(
     val recipeAddToShoppingDialogState = rememberRecipeAddToShoppingDialogState()
 
     val recipeAddToShoppingRequestState = rememberTandoorRequestState()
+    val cookedTodayRequestState = rememberTandoorRequestState()
 
     val recipeDeleteDialogState = rememberCommonDeletionDialogState<TandoorRecipe>()
 
@@ -597,6 +600,27 @@ fun ViewRecipeDetails(
                                             recipe = it,
                                             servings = servingsValue
                                         )
+                                    }
+                                },
+                                onCookedToday = {
+                                    recipe?.let { cookedRecipe ->
+                                        coroutineScope.launch {
+                                            // same cook log the cooking mode creates at the end,
+                                            // just without rating and comment
+                                            cookedTodayRequestState.wrapRequest {
+                                                cookedRecipe.client?.cookLog?.create(
+                                                    recipe = cookedRecipe,
+                                                    servings = servingsValue.roundToInt(),
+                                                    comment = ""
+                                                )
+                                            }
+
+                                            hapticFeedback.handleTandoorRequestState(cookedTodayRequestState)
+
+                                            // show the activities incl. the new entry as confirmation
+                                            if(cookedTodayRequestState.state == TandoorRequestStateState.SUCCESS)
+                                                recipeActivitiesBottomSheetState.open(cookedRecipe)
+                                        }
                                     }
                                 },
                                 onAllocateIngredients = {
@@ -1135,6 +1159,7 @@ fun ViewRecipeDetails(
     TandoorRequestErrorHandler(fetchRequestState)
     TandoorRequestErrorHandler(shareRequestState)
     TandoorRequestErrorHandler(recipeAddToShoppingRequestState)
+    TandoorRequestErrorHandler(cookedTodayRequestState)
 
     if(behaviorKeepScreenOnInRecipeDetails.value)
         KeepScreenOn()
