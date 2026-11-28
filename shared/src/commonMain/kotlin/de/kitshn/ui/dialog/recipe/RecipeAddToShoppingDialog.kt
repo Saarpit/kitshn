@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import de.kitshn.api.tandoor.model.TandoorIngredient
+import de.kitshn.api.tandoor.model.TandoorStep
 import de.kitshn.api.tandoor.model.recipe.TandoorRecipe
 import de.kitshn.ui.component.model.ingredient.IngredientsList
 import de.kitshn.ui.component.model.servings.ServingsSelector
@@ -55,6 +56,14 @@ class RecipeAddToShoppingDialogState(
         selectedIngredients.clear()
 
         ingredients.addAll(recipe.steps.flatMap { it.ingredients })
+        // steps can reference another recipe (e.g. a dough); Tandoor's own shopping logic
+        // includes these, so offer their ingredients too. Both shopping endpoints accept
+        // foreign ingredient ids and scale them by the main recipe's servings factor.
+        ingredients.addAll(
+            collectStepRecipeIngredients(recipe.steps, mutableSetOf(recipe.id))
+                .filter { sub -> ingredients.none { it.id == sub.id } }
+                .distinctBy { it.id }
+        )
         selectedIngredients.addAll(ingredients.filter { it.food?.ignore_shopping != true })
 
         this.recipe.value = recipe
@@ -65,6 +74,22 @@ class RecipeAddToShoppingDialogState(
     fun dismiss() {
         this.shown.value = false
         this.recipe.value = null
+    }
+
+    /**
+     * Ingredients of all recipes referenced by [steps] (step_recipe), including nested
+     * ones as far as Tandoor delivers them in step_recipe_data. [visited] guards
+     * against recipes referencing each other.
+     */
+    private fun collectStepRecipeIngredients(
+        steps: List<TandoorStep>,
+        visited: MutableSet<Int>
+    ): List<TandoorIngredient> = steps.flatMap { step ->
+        val data = step.step_recipe_data ?: return@flatMap emptyList()
+        if(!visited.add(data.id)) return@flatMap emptyList()
+
+        data.steps.flatMap { it.ingredients } +
+                collectStepRecipeIngredients(data.steps, visited)
     }
 }
 
