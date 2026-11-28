@@ -76,6 +76,9 @@ class TandoorFoodRoute(client: TandoorClient) : TandoorBaseRoute(client) {
         path = "food/",
         pageSize = 200,
         extraParams = listOf("updated_at" to updatedAt),
+        // the food serializer is expensive (several queries per food), 200 foods can take
+        // longer than the short timeout on low-power servers
+        longTimeout = true,
     ) { page ->
         page.forEach { cache(it) }
         onPageReceived?.invoke(page) ?: false

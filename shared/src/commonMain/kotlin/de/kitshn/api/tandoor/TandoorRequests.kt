@@ -146,6 +146,24 @@ suspend fun TandoorClient.reqObject(
     )
 }
 
+/**
+ * Like [reqObject] but uses [TandoorClient.longHttpClient]. Meant for background bulk
+ * loads (e.g. full syncs with large pages), which can take longer than the short
+ * timeout on slow servers without anybody waiting for them in the UI.
+ */
+suspend fun TandoorClient.reqObjectLong(
+    endpoint: String,
+    method: HttpMethod
+): JsonObject {
+    return json.decodeFromString(
+        reqAny(
+            endpoint,
+            method,
+            customHttpClient = longHttpClient
+        ).readRawBytes().decodeToString()
+    )
+}
+
 suspend fun TandoorClient.reqByteArray(
     endpoint: String,
     method: HttpMethod,
@@ -217,6 +235,7 @@ suspend fun TandoorClient.reqMultipart(
 }
 
 suspend fun TandoorClient.getObject(endpoint: String) = reqObject(endpoint, HttpMethod.Get)
+suspend fun TandoorClient.getObjectLong(endpoint: String) = reqObjectLong(endpoint, HttpMethod.Get)
 suspend fun TandoorClient.getArray(endpoint: String) = reqArray(endpoint, HttpMethod.Get)
 suspend fun TandoorClient.getByteArray(endpoint: String) = reqByteArray(endpoint, HttpMethod.Get)
 
