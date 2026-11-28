@@ -2,6 +2,8 @@ package de.kitshn
 
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import de.kitshn.offline.OFFLINE_CACHE_DB_FILE
+import de.kitshn.offline.OfflineCacheDatabase
 import java.io.File
 
 fun getDatabasePath(): String {
@@ -32,6 +34,13 @@ fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase> {
     val dbFilePath = getDatabasePath()
     return Room.databaseBuilder<AppDatabase>(
         name = dbFilePath
+    )
+}
+
+fun getOfflineCacheDatabaseBuilder(): RoomDatabase.Builder<OfflineCacheDatabase> {
+    val dir = File(getDatabasePath()).parentFile
+    return Room.databaseBuilder<OfflineCacheDatabase>(
+        name = File(dir, OFFLINE_CACHE_DB_FILE).absolutePath
     )
 }
 

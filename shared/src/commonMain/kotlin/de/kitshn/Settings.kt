@@ -52,6 +52,7 @@ const val KEY_SETTINGS_BEHAVIOR_KEEP_SCREEN_ON_IN_RECIPE_DETAILS =
 const val KEY_SETTINGS_BEHAVIOR_HIDE_FUNDING_BANNER_UNTIL =
     "behavior_hide_funding_banner_until"
 
+const val KEY_SETTINGS_BEHAVIOR_OFFLINE_RECIPES = "behavior_offline_recipes"
 const val KEY_SETTINGS_BEHAVIOR_SHOPPING_ITEM_DOUBLE_CLICK_CHECK =
     "behavior_shopping_item_double_click_check"
 
@@ -253,6 +254,13 @@ class SettingsViewModel : ViewModel() {
 
     fun setShoppingItemDoubleClickCheck(allow: Boolean) =
         obs.putBoolean(KEY_SETTINGS_BEHAVIOR_SHOPPING_ITEM_DOUBLE_CLICK_CHECK, allow)
+
+    /** Keep all recipes, their images, the meal plan and recipe books available offline. */
+    val getOfflineRecipesEnabled: Flow<Boolean> =
+        obs.getBooleanFlow(KEY_SETTINGS_BEHAVIOR_OFFLINE_RECIPES, true)
+
+    fun setOfflineRecipesEnabled(enabled: Boolean) =
+        obs.putBoolean(KEY_SETTINGS_BEHAVIOR_OFFLINE_RECIPES, enabled)
 
     // shopping
     fun setShoppingGroupBy(groupBy: String) =

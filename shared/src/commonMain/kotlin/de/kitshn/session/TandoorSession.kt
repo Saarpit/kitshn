@@ -13,6 +13,14 @@ import de.kitshn.SettingsViewModel
 import de.kitshn.api.tandoor.TandoorClient
 import de.kitshn.api.tandoor.TandoorCredentials
 import de.kitshn.api.tandoor.TandoorTimeoutSettings
+import de.kitshn.api.tandoor.reqAny
+import de.kitshn.offline.TandoorResponseCache
+import io.ktor.http.HttpMethod
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,11 +35,14 @@ import kotlinx.coroutines.flow.stateIn
  * persisted credentials.
  * [client] is a state to provide recomposition on change
  */
+private val OFFLINE_PROBE_INTERVAL = 15.seconds
+
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class TandoorSession(
     private val settings: SettingsViewModel,
     networkObserver: NetworkObserver,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
+    private val responseCache: TandoorResponseCache? = null,
 ) {
     var client: TandoorClient? by mutableStateOf(null)
 
@@ -49,13 +60,37 @@ class TandoorSession(
         ) { connected, callOk -> connected && callOk }
             .stateIn(scope, SharingStarted.Eagerly, true)
 
+    init {
+        // While offline, views are served from the response cache without touching the
+        // network, so nothing would notice the server coming back. Probe it regularly.
+        scope.launch {
+            while(isActive) {
+                delay(OFFLINE_PROBE_INTERVAL)
+                val current = client ?: continue
+                if(current.lastCallSucceeded.value) continue
+                try {
+                    current.reqAny("/server-settings/current/", HttpMethod.Get)
+                } catch(e: CancellationException) {
+                    throw e
+                } catch(_: Exception) {
+                    // still offline, reqAny already reported the failure
+                }
+            }
+        }
+    }
+
+    private fun attach(client: TandoorClient): TandoorClient {
+        client.responseCache = responseCache
+        return client
+    }
+
     suspend fun loadPersistedCredentials(): TandoorCredentials? =
         settings.getTandoorCredentials.first()
 
     /** Get client from prior saved credentials */
     fun hydrate(credentials: TandoorCredentials) {
         if (client == null) {
-            val newClient = TandoorClient(credentials)
+            val newClient = attach(TandoorClient(credentials))
             client = newClient
             updateCoilImageLoader(newClient)
         }
@@ -63,13 +98,13 @@ class TandoorSession(
 
     /** Completed sign-in new client and persist credentials */
     fun signIn(client: TandoorClient, credentials: TandoorCredentials) {
-        this.client = client
+        this.client = attach(client)
         settings.saveTandoorCredentials(credentials)
         updateCoilImageLoader(client)
     }
 
     fun updateCredentials(credentials: TandoorCredentials) {
-        val newClient = TandoorClient(credentials)
+        val newClient = attach(TandoorClient(credentials))
         client = newClient
         settings.saveTandoorCredentials(credentials)
         updateCoilImageLoader(newClient)
@@ -89,6 +124,8 @@ class TandoorSession(
     fun signOut() {
         client = null
         settings.saveTandoorCredentials(null)
+        // cached recipes etc. belong to the signed-out account
+        responseCache?.let { cache -> scope.launch { cache.clear() } }
         // setSafe can only be used once and we *need* to clear / replace it here
         SingletonImageLoader.setUnsafe { context -> ImageLoader(context) }
     }

@@ -20,6 +20,7 @@ import de.kitshn.api.tandoor.route.TandoorUnitRoute
 import de.kitshn.api.tandoor.route.TandoorUserPreferenceRoute
 import de.kitshn.api.tandoor.route.TandoorUserRoute
 import de.kitshn.isTlsException
+import de.kitshn.offline.TandoorResponseCache
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -119,6 +120,15 @@ class TandoorClient(
 
     internal fun reportCallSuccess() { _lastCallSucceeded.value = true }
     internal fun reportCallNetworkFailure() { _lastCallSucceeded.value = false }
+
+    /**
+     * Offline cache for read-only API responses (recipes, meal plans, books …).
+     * Set by [de.kitshn.session.TandoorSession]; `null` disables offline caching.
+     */
+    var responseCache: TandoorResponseCache? = null
+
+    /** Separates cached data of different servers and accounts. */
+    val cacheScope: String get() = "${credentials.instanceUrl}#${credentials.username}"
 
     val aiImport = TandoorAIImportRoute(this)
     val aiProvider = TandoorAIProviderRoute(this)

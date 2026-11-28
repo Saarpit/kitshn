@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.DynamicFeed
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Numbers
@@ -48,6 +49,8 @@ import de.kitshn.ui.component.settings.SettingsSwitchListItem
 import de.kitshn.ui.view.ViewParameters
 import kitshn.shared.generated.resources.Res
 import kitshn.shared.generated.resources.settings_section_behavior_enable_compact_home_screen_description
+import kitshn.shared.generated.resources.settings_section_behavior_offline_recipes_description
+import kitshn.shared.generated.resources.settings_section_behavior_offline_recipes_label
 import kitshn.shared.generated.resources.settings_section_behavior_enable_compact_home_screen_label
 import kitshn.shared.generated.resources.settings_section_behavior_enable_dynamic_home_screen_description
 import kitshn.shared.generated.resources.settings_section_behavior_enable_dynamic_home_screen_label
@@ -125,6 +128,9 @@ fun ViewSettingsBehavior(
         val fundingBannerHideUntil =
             p.vm.settings.getFundingBannerHideUntil.collectAsState(initial = -1L)
 
+        val offlineRecipesEnabled =
+            p.vm.settings.getOfflineRecipesEnabled.collectAsState(initial = true)
+
         LazyColumn(
             modifier = Modifier
                 .padding(it)
@@ -133,6 +139,25 @@ fun ViewSettingsBehavior(
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
         ) {
             prependItems(p.vm)
+
+            item {
+                SettingsSwitchListItem(
+                    position = SettingsListItemPosition.SINGULAR,
+                    label = { Text(stringResource(Res.string.settings_section_behavior_offline_recipes_label)) },
+                    description = { Text(stringResource(Res.string.settings_section_behavior_offline_recipes_description)) },
+                    icon = Icons.Rounded.CloudDownload,
+                    contentDescription = stringResource(Res.string.settings_section_behavior_offline_recipes_label),
+                    checked = offlineRecipesEnabled.value
+                ) {
+                    coroutineScope.launch {
+                        p.vm.settings.setOfflineRecipesEnabled(it)
+                    }
+                }
+            }
+
+            item {
+                Spacer(Modifier.height(16.dp))
+            }
 
             item {
                 SettingsSwitchListItem(

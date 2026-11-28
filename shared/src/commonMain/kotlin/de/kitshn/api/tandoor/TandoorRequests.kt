@@ -2,6 +2,8 @@ package de.kitshn.api.tandoor
 
 import co.touchlab.kermit.Logger
 import de.kitshn.json
+import de.kitshn.offline.OfflineDebug
+import de.kitshn.offline.cachedGet
 import de.kitshn.redactForRelease
 import io.ktor.client.HttpClient
 import io.ktor.client.request.HttpRequestBuilder
@@ -51,6 +53,9 @@ suspend fun TandoorClient.reqAny(
     customHttpClient: HttpClient? = null
 ): HttpResponse {
     try {
+        // behaves like an unreachable server (handled below as transport failure)
+        if(OfflineDebug.simulateOffline) throw IllegalStateException("simulated offline (debug setting)")
+
         val token = this.credentials.token
         val cookie = this.credentials.cookie
 
@@ -121,6 +126,12 @@ suspend fun TandoorClient.reqArray(
     method: HttpMethod,
     data: JsonArray? = null
 ): JsonArray {
+    if(method == HttpMethod.Get && data == null) {
+        return json.decodeFromString(
+            cachedGet(endpoint) { reqAny(endpoint, method).readRawBytes().decodeToString() }
+        )
+    }
+
     return json.decodeFromString(
         reqAny(
             endpoint,
@@ -136,6 +147,12 @@ suspend fun TandoorClient.reqObject(
     method: HttpMethod,
     data: JsonObject? = null
 ): JsonObject {
+    if(method == HttpMethod.Get && data == null) {
+        return json.decodeFromString(
+            cachedGet(endpoint) { reqAny(endpoint, method).readRawBytes().decodeToString() }
+        )
+    }
+
     return json.decodeFromString(
         reqAny(
             endpoint,
@@ -178,6 +195,9 @@ suspend fun TandoorClient.reqMultipart(
     _formData: FormBuilder.() -> Unit
 ): HttpResponse {
     try {
+        // behaves like an unreachable server (handled below as transport failure)
+        if(OfflineDebug.simulateOffline) throw IllegalStateException("simulated offline (debug setting)")
+
         val token = this.credentials.token
         val cookie = this.credentials.cookie
 

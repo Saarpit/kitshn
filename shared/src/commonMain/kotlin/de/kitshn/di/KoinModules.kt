@@ -3,6 +3,10 @@ package de.kitshn.di
 import de.kitshn.KitshnViewModel
 import de.kitshn.KitshnViewModelArgs
 import de.kitshn.SettingsViewModel
+import de.kitshn.offline.OfflineCacheDatabase
+import de.kitshn.offline.OfflinePrefetcher
+import de.kitshn.offline.RoomTandoorResponseCache
+import de.kitshn.offline.TandoorResponseCache
 import de.kitshn.repo.FoodRepo
 import de.kitshn.repo.ShoppingListRepo
 import de.kitshn.repo.ShoppingRepo
@@ -36,10 +40,21 @@ private val coroutineModule = module {
 
 private val sessionModule = module {
     single { SettingsViewModel() }
+    single<TandoorResponseCache> {
+        RoomTandoorResponseCache(get<OfflineCacheDatabase>().cachedResponseDao())
+    }
     single {
         TandoorSession(
             settings = get(),
             networkObserver = get(),
+            scope = get(APPLICATION_SCOPE_QUALIFIER),
+            responseCache = get(),
+        )
+    }
+    single {
+        OfflinePrefetcher(
+            cache = get(),
+            settings = get(),
             scope = get(APPLICATION_SCOPE_QUALIFIER),
         )
     }

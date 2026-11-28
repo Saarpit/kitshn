@@ -3,6 +3,8 @@ package de.kitshn
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import coil3.PlatformContext
+import de.kitshn.offline.OFFLINE_CACHE_DB_FILE
+import de.kitshn.offline.OfflineCacheDatabase
 import java.io.File
 
 private var dbPath: String? = null
@@ -18,6 +20,14 @@ fun getDatabaseBuilder(context: PlatformContext): RoomDatabase.Builder<AppDataba
     return Room.databaseBuilder<AppDatabase>(
         context = context.applicationContext,
         name = dbFilePath
+    )
+}
+
+fun getOfflineCacheDatabaseBuilder(context: PlatformContext): RoomDatabase.Builder<OfflineCacheDatabase> {
+    val appContext = context.applicationContext
+    return Room.databaseBuilder<OfflineCacheDatabase>(
+        context = appContext,
+        name = appContext.getDatabasePath(OFFLINE_CACHE_DB_FILE).absolutePath
     )
 }
 

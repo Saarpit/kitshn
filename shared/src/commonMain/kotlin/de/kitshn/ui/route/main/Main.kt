@@ -39,6 +39,9 @@ import kitshn.shared.generated.resources.navigation_meal_plan
 import kitshn.shared.generated.resources.navigation_settings
 import kitshn.shared.generated.resources.navigation_shopping
 import org.jetbrains.compose.resources.StringResource
+import coil3.compose.LocalPlatformContext
+import de.kitshn.offline.OfflinePrefetcher
+import org.koin.compose.koinInject
 import org.jetbrains.compose.resources.stringResource
 
 enum class AppDestinations(
@@ -48,13 +51,13 @@ enum class AppDestinations(
     val route: String,
     val offlineReady: Boolean
 ) {
-    HOME(Res.string.navigation_home, Icons.Rounded.Home, Icons.Outlined.Home, "home", false),
+    HOME(Res.string.navigation_home, Icons.Rounded.Home, Icons.Outlined.Home, "home", true),
     MEAL_PLAN(
         Res.string.navigation_meal_plan,
         Icons.Rounded.CalendarMonth,
         Icons.Outlined.CalendarMonth,
         "mealplan",
-        false
+        true
     ),
     SHOPPING(
         Res.string.navigation_shopping,
@@ -63,7 +66,7 @@ enum class AppDestinations(
         "shopping",
         true
     ),
-    BOOKS(Res.string.navigation_books, Icons.Rounded.Book, Icons.Outlined.Book, "books", false),
+    BOOKS(Res.string.navigation_books, Icons.Rounded.Book, Icons.Outlined.Book, "books", true),
     SETTINGS(
         Res.string.navigation_settings,
         Icons.Rounded.Settings,
@@ -93,6 +96,14 @@ fun RouteMain(p: RouteParameters) {
 
     val isOnline by p.vm.isOnline.collectAsState()
     val isOffline = !isOnline
+
+    // keep recipes, images, meal plan and books available offline (runs at most every few hours)
+    val offlinePrefetcher = koinInject<OfflinePrefetcher>()
+    val platformContext = LocalPlatformContext.current
+    LaunchedEffect(p.vm.tandoorClient, isOnline) {
+        if(!isOnline) return@LaunchedEffect
+        p.vm.tandoorClient?.let { offlinePrefetcher.launch(it, platformContext) }
+    }
 
     NavigationSuiteScaffold(
         navigationSuiteColors = NavigationSuiteDefaults.colors(

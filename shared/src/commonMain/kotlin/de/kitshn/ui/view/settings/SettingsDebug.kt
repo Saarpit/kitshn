@@ -1,5 +1,8 @@
 package de.kitshn.ui.view.settings
 
+import androidx.compose.material.icons.rounded.CloudOff
+import de.kitshn.offline.OfflineDebug
+import de.kitshn.ui.component.settings.SettingsSwitchListItem
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -70,6 +73,23 @@ fun ViewSettingsDebug(
                     contentDescription = "Test crash reporting",
                 ) {
                     null!!
+                }
+            }
+
+            item {
+                Spacer(Modifier.height(16.dp))
+            }
+
+            item {
+                SettingsSwitchListItem(
+                    position = SettingsListItemPosition.SINGULAR,
+                    label = { Text("Simulate offline") },
+                    description = { Text("Behave as if the Tandoor server were unreachable (not persisted)") },
+                    icon = Icons.Rounded.CloudOff,
+                    contentDescription = "Simulate offline",
+                    checked = OfflineDebug.simulateOffline
+                ) {
+                    OfflineDebug.simulateOffline = it
                 }
             }
 

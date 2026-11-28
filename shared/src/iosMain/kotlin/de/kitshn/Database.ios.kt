@@ -2,6 +2,8 @@ package de.kitshn
 
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import de.kitshn.offline.OFFLINE_CACHE_DB_FILE
+import de.kitshn.offline.OfflineCacheDatabase
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
@@ -27,6 +29,12 @@ fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase> {
     val dbFilePath = getDatabasePath()
     return Room.databaseBuilder<AppDatabase>(
         name = dbFilePath
+    )
+}
+
+fun getOfflineCacheDatabaseBuilder(): RoomDatabase.Builder<OfflineCacheDatabase> {
+    return Room.databaseBuilder<OfflineCacheDatabase>(
+        name = "${documentDirectory()}/$OFFLINE_CACHE_DB_FILE"
     )
 }
 
