@@ -2,7 +2,10 @@ package de.kitshn.api.tandoor
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotSame
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class TandoorClientTest {
 
@@ -17,12 +20,22 @@ class TandoorClientTest {
         assertEquals(60000L, client.timeoutSettings.longTimeout)
 
         val newSettings = TandoorTimeoutSettings(shortTimeout = 5000L, longTimeout = 120000L)
-        client.configureTimeouts(newSettings)
+        // replacing the clients is reported, so dependents (image loader) can be rebuilt
+        assertTrue(client.configureTimeouts(newSettings))
 
         assertEquals(newSettings, client.timeoutSettings)
         assertNotSame(initialShortClient, client.httpClient)
         assertNotSame(initialLongClient, client.longHttpClient)
         assertEquals(5000L, client.timeoutSettings.shortTimeout)
         assertEquals(120000L, client.timeoutSettings.longTimeout)
+    }
+
+    @Test
+    fun testConfigureTimeoutsUnchanged() {
+        val client = TandoorClient(TandoorCredentials("https://example.com"))
+        val initialShortClient = client.httpClient
+
+        assertFalse(client.configureTimeouts(TandoorTimeoutSettings()))
+        assertSame(initialShortClient, client.httpClient)
     }
 }

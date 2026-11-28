@@ -78,8 +78,15 @@ class TandoorClient(
         certificateRequested = true
     }
 
-    fun configureTimeouts(settings: TandoorTimeoutSettings) {
-        if(settings == timeoutSettings) return
+    /**
+     * Rebuilds [httpClient] and [longHttpClient] with the given timeouts.
+     * The previous clients are closed, so everything that captured one of them
+     * (e.g. the Coil image loader) has to be rebuilt as well.
+     *
+     * @return `true` if the clients were replaced
+     */
+    fun configureTimeouts(settings: TandoorTimeoutSettings): Boolean {
+        if(settings == timeoutSettings) return false
         timeoutSettings = settings
 
         httpClient.close()
@@ -92,6 +99,8 @@ class TandoorClient(
         longHttpClient = createTandoorHttpClient(credentials, timeoutSettings.longTimeout) {
             certificateRequested = true
         }
+
+        return true
     }
 
     val container = TandoorContainer(this)

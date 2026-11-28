@@ -12,6 +12,7 @@ import coil3.network.ktor3.KtorNetworkFetcherFactory
 import de.kitshn.SettingsViewModel
 import de.kitshn.api.tandoor.TandoorClient
 import de.kitshn.api.tandoor.TandoorCredentials
+import de.kitshn.api.tandoor.TandoorTimeoutSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -72,6 +73,15 @@ class TandoorSession(
         client = newClient
         settings.saveTandoorCredentials(credentials)
         updateCoilImageLoader(newClient)
+    }
+
+    /**
+     * Applies new timeout settings to [client]. If this replaces the HTTP clients,
+     * the image loader is rebuilt too, otherwise it would keep using the closed
+     * client and no image request would reach the server anymore.
+     */
+    fun configureTimeouts(client: TandoorClient, settings: TandoorTimeoutSettings) {
+        if(client.configureTimeouts(settings)) updateCoilImageLoader(client)
     }
 
     /** Drop client and wipe persisted credentials */

@@ -142,7 +142,7 @@ class KitshnViewModel(
                 snapshotFlow { session.client }
                     .combine(settings.getTandoorTimeoutSettings) { client, timeout -> client to timeout }
                     .collect { (client, timeout) ->
-                        client?.configureTimeouts(timeout)
+                        if(client != null) session.configureTimeouts(client, timeout)
                     }
             }
 
