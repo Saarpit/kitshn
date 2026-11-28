@@ -48,6 +48,16 @@ class OfflineResponseSynthesizerTest {
     @Test
     fun unsupportedFilterGivesEmptyInsteadOfWrongData() {
         assertEquals(emptyList(), ids(synth("/recipe/?page=1&page_size=20&rating=5")))
+        assertEquals(emptyList(), ids(synth("/recipe/?new=true")))
+    }
+
+    @Test
+    fun searchViewDefaultsAreIgnored() {
+        // exactly what the search view sends
+        assertEquals(
+            listOf(1, 3),
+            ids(synth("/recipe/?page=1&page_size=36&query=nachtisch&new=false&random=false"))
+        )
     }
 
     @Test

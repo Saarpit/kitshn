@@ -52,7 +52,12 @@ object OfflineResponseSynthesizer {
         }
     }
 
-    fun recipeList(params: Map<String, List<String>>, recipeBodies: List<String>): String {
+    fun recipeList(allParams: Map<String, List<String>>, recipeBodies: List<String>): String {
+        // the search view always sends new=false&random=false; those don't filter anything
+        val params = allParams.filterNot { (name, values) ->
+            name == "new" && values.all { it == "false" }
+        }
+
         val page = params.first("page")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
         val pageSize = params.first("page_size")?.toIntOrNull()?.coerceAtLeast(1) ?: DEFAULT_PAGE_SIZE
 
