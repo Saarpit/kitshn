@@ -369,6 +369,8 @@
     <string name="settings_section_server_delete_and_manage_data_label">Daten löschen und verwalten</string>
     <string name="settings_section_server_description">Informationen über deinen Server</string>
     <string name="settings_section_server_label">Server</string>
+    <string name="settings_share_app_description">Diese App an andere schicken, z. B. per WhatsApp</string>
+    <string name="settings_share_app_label">App weitergeben</string>
     <string name="settings_section_server_advanced_label">Erweitert</string>
     <string name="settings_section_server_advanced_description">Timeouts und weitere Netzwerkeinstellungen</string>
     <string name="settings_section_server_advanced_short_timeout_label">Kurzes Timeout</string>

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.DeveloperBoard
 import androidx.compose.material.icons.rounded.Diamond
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import de.kitshn.Platforms
+import de.kitshn.appShareHandler
 import de.kitshn.crash.crashReportHandler
 import de.kitshn.launchWebsiteHandler
 import de.kitshn.model.SettingsBaseModel
@@ -67,6 +69,8 @@ import kitshn.shared.generated.resources.settings_section_behavior_description
 import kitshn.shared.generated.resources.settings_section_behavior_label
 import kitshn.shared.generated.resources.settings_section_server_description
 import kitshn.shared.generated.resources.settings_section_server_label
+import kitshn.shared.generated.resources.settings_share_app_description
+import kitshn.shared.generated.resources.settings_share_app_label
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
@@ -199,6 +203,21 @@ fun RouteMainSubrouteSettings(
                                 Spacer(Modifier.height(16.dp))
                             }
                         }
+                    }
+                }
+
+                // send the installed app to others, e.g. via WhatsApp (Android only)
+                val appShareHandler = appShareHandler()
+                if(appShareHandler != null) {
+                    SettingsListItem(
+                        position = SettingsListItemPosition.SINGULAR,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                        icon = Icons.Rounded.Share,
+                        label = { Text(stringResource(Res.string.settings_share_app_label)) },
+                        description = { Text(stringResource(Res.string.settings_share_app_description)) },
+                        contentDescription = stringResource(Res.string.settings_share_app_label)
+                    ) {
+                        appShareHandler()
                     }
                 }
 

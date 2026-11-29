@@ -488,6 +488,13 @@ expect val isLaunchTimerHandlerImplemented: Boolean
 @Composable
 expect fun shareContentHandler(): (title: String, text: String) -> Unit
 
+/**
+ * Shares the installed app itself (APK) via the system share sheet, e.g. to send it per
+ * WhatsApp. `null` where that isn't possible (iOS, desktop).
+ */
+@Composable
+expect fun appShareHandler(): (() -> Unit)?
+
 @Composable
 expect fun closeAppHandler(): () -> Unit
 

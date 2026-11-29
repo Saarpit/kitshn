@@ -155,3 +155,5 @@ actual val Throwable.isTlsException: Boolean
         val name = it::class.simpleName.orEmpty()
         name.contains("SSL") || name.contains("TLS")
     }
+@Composable
+actual fun appShareHandler(): (() -> Unit)? = null

@@ -458,6 +458,8 @@
     <string name="settings_section_server_delete_and_manage_data_label">Delete and manage data</string>
     <string name="settings_section_server_description">Information about your instance</string>
     <string name="settings_section_server_label">Server</string>
+    <string name="settings_share_app_description">Send this app to others, e.g. via WhatsApp</string>
+    <string name="settings_share_app_label">Share app</string>
     <string name="settings_section_server_advanced_label">Advanced</string>
     <string name="settings_section_server_advanced_description">Timeout and other network settings</string>
     <string name="settings_section_server_advanced_short_timeout_label">Short timeout</string>

@@ -35,6 +35,8 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        manifestPlaceholders["appLabel"] = "@string/app_name"
     }
 
     compileOptions {
@@ -90,6 +92,21 @@ android {
 
             signingConfig = signingConfigs["release"]
         }
+        // Private build of the Saarpit fork for passing on (e.g. per WhatsApp, "App weitergeben"):
+        // optimized like release, own app id so it installs next to an existing kitshn, signed
+        // with this Mac's debug key like the other self-built apps (netzprobe, dieselblick),
+        // so newer builds install over it.
+        create("plus") {
+            initWith(getByName("release"))
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
+            manifestPlaceholders["appIconRound"] = "@mipmap/ic_launcher_round"
+            manifestPlaceholders["appLabel"] = "kitshn+"
+
+            applicationIdSuffix = ".plus"
+
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
     }
 
     buildFeatures {
@@ -98,5 +115,25 @@ android {
 
     androidResources {
         generateLocaleConfig = true
+    }
+}
+
+// kitshn+ (build type "plus"): the version grows with every commit, so a newer APK passed on
+// per WhatsApp always installs as an update over the previous one. Git is re-checked on every
+// build, unlike a timestamp taken at configuration time (configuration cache).
+val plusCommitCount = providers.exec {
+    commandLine("git", "rev-list", "--count", "HEAD")
+    isIgnoreExitValue = true
+}.standardOutput.asText.map { it.trim().toIntOrNull() ?: 0 }
+
+androidComponents {
+    onVariants(selector().withBuildType("plus")) { variant ->
+        // plain locals: lambdas must not capture the build script (configuration cache)
+        val baseVersionName: String = kitshnVersionName
+        val commitCount = plusCommitCount
+        variant.outputs.forEach { output ->
+            output.versionCode.set(commitCount.map { count -> 100_000 + count })
+            output.versionName.set(commitCount.map { count -> "$baseVersionName-plus.$count" })
+        }
     }
 }

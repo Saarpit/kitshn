@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "App weitergeben": the APK is copied to cache/teilen before sharing -->
+<paths>
+    <cache-path
+        name="teilen"
+        path="teilen/" />
+</paths>
