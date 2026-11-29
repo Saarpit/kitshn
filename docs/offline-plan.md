@@ -57,6 +57,12 @@ wurde erwogen und verworfen (10 MB unkritisch, deutlich mehr Code).
   Essensplan sichtbar.
 - Lokal gegen den echten Server (JVM, nur lesend, simuliert offline): Suche „nachtisch“ → 8,
   „crepes“ → Crêpes, Rezept 17 vollständig, Essensplan 20.–26.11. → 2 Einträge.
+- 29.11.2026, kitshn+ (R8-Release, `assemblePlus`) auf dem Xiaomi: Start ohne Absturz, erster
+  Download 48 Rezepte in gut 2 min (ein abgebrochener Lauf setzt beim nächsten fort). Offline
+  (simuliert): Bücher, Buch KW48, Rezept mit Bild, Essensplan (deckt sich mit dem Server), Suche
+  „nachtisch“ → 8. „App weitergeben“ öffnet das Teilen-Menü mit der APK.
+- Wer offline schaltet, solange der erste Download noch läuft, sieht bei fehlenden Daten die übliche
+  Fehlermeldung „Fehlerhafte Anfrage“.
 
 ## Offen / bewusst nicht gemacht
 
